@@ -84,13 +84,15 @@ function longDate(d) {
 }
 function teamName(c) {
   if (!c) return '';
-  return TEAM_AR_ID[c.id] || TEAM_AR_NAME[String(c.name||'').toLowerCase()] || c.name || '';
+  return TEAM_AR_ID[c.id] || TEAM_AR_NAME[String(c.name||'').toLowerCase()] || arName(c.name) || '';
 }
 function badge(c) {
   if (!c || !c.id) return '';
   return 'https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit,q_auto:eco/v' + (c.imageVersion||1) + '/Competitors/' + c.id + '.png';
 }
-const compName = (id, fb) => LEAGUES[id] ? LEAGUES[id].ar : (String(fb||'').split(', ').pop() || 'ماتش');
+const arName = (n) => (window.KoraNames ? window.KoraNames.nameToArabic(n || '') : (n || ''));
+const arVenue = (n) => (window.KoraNames ? window.KoraNames.venueToArabic(n || '') : (n || ''));
+const compName = (id, fb) => LEAGUES[id] ? LEAGUES[id].ar : (arName(String(fb||'').split(', ').pop()) || 'ماتش');
 
 function statusOf(g) {
   const raw = String(g.statusText || '').trim();
@@ -252,8 +254,8 @@ function detailsHTML(g, shaped) {
   for (const e of evs) {
     const isHome = e.competitorId === homeId;
     const team = isHome ? teamName(g.homeCompetitor) : teamName(g.awayCompetitor);
-    const p1 = members[e.playerId] || '';
-    const p2 = (e.extraPlayers && e.extraPlayers[0]) ? (members[e.extraPlayers[0]] || '') : '';
+    const p1 = arName(members[e.playerId] || '');
+    const p2 = (e.extraPlayers && e.extraPlayers[0]) ? arName(members[e.extraPlayers[0]] || '') : '';
     const type = (e.eventType && e.eventType.name) || '';
     const sub = (e.eventType && e.eventType.subTypeName) || '';
     const min = (e.gameTimeDisplay || (e.gameTime ? e.gameTime + "'" : '')).replace(/'/g, '');
@@ -289,7 +291,7 @@ function detailsHTML(g, shaped) {
       (started ? '' : '<span class="vs">ضد</span>') +
     '</div>' +
     '<div class="dMeta">الموعد: ' + esc(timeStr(g.startTime)) + ' بتوقيت القاهرة' +
-      (g.venue && g.venue.name ? ' · ' + esc(g.venue.name) : '') + '</div>' +
+      (g.venue && g.venue.name ? ' · ' + esc(arVenue(g.venue.name)) : '') + '</div>' +
     '<div class="tlTitle">أهم الأحداث</div>' + tl;
 }
 
