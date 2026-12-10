@@ -444,7 +444,6 @@ async function runSearch(q) {
   const urls = [];
   variants.forEach(v => {
     urls.push(API + '/search/?' + (ar ? QS_AR : QS) + '&query=' + encodeURIComponent(v));
-    if (!ar) urls.push(API + '/search/?' + QS_AR + '&query=' + encodeURIComponent(v));
   });
 
   for (const u of urls) {
