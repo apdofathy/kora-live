@@ -144,7 +144,7 @@ select{
 @media (min-width:560px){ .hero h2{font-size:30px} .mid .sc{font-size:19px} }
 
 /* ================= بحث ================= */
-.searchWrap{position:relative;margin:0 0 12px}
+.searchWrap{position:relative;z-index:40;margin:0 0 12px;isolation:isolate}
 .searchBox{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #dbe6e0;border-radius:14px;padding:0 12px;height:46px;box-shadow:0 1px 2px rgba(15,60,40,.04)}
 .searchBox:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(15,122,79,.12)}
 .searchBox .sIc{color:var(--muted);display:grid;place-items:center;flex:0 0 auto}
@@ -152,8 +152,11 @@ select{
 .searchBox input::placeholder{color:#9aada4}
 .searchBox input::-webkit-search-cancel-button{display:none}
 .qClear{border:0;background:#eef4f0;color:#4b6a5c;width:22px;height:22px;border-radius:50%;font-size:15px;line-height:1;display:grid;place-items:center;flex:0 0 auto}
-.qResults{position:absolute;z-index:20;left:0;right:0;top:52px;background:#fff;border:1px solid #dbe6e0;border-radius:14px;box-shadow:0 10px 28px rgba(10,40,28,.12);overflow:hidden;max-height:56vh;overflow-y:auto}
+.qResults{position:absolute;z-index:80;background:#fff;left:0;right:0;top:52px;background:#fff;border:1px solid #dbe6e0;border-radius:14px;box-shadow:0 10px 28px rgba(10,40,28,.12);overflow:hidden;max-height:56vh;overflow-y:auto}
 .qResults[hidden]{display:none}
+.qResults .qRow{position:relative;z-index:1;background:#fff}
+.qResults .qHead{background:#fff}
+.qResults .qNote{background:#fff}
 .qHead{font-size:11px;font-weight:800;color:var(--muted);padding:9px 12px 4px;letter-spacing:.02em}
 .qRow{display:flex;align-items:center;gap:9px;width:100%;background:#fff;border:0;border-top:1px solid #f1f5f2;padding:9px 12px;font-family:inherit;text-align:right;font-size:13.5px;font-weight:700;color:var(--ink)}
 .qRow img{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
