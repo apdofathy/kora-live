@@ -364,17 +364,89 @@ const dispTeam = (name, id) =>
   (isArabic(name) ? name : arName(name));
 const dispPlain = (name) => (isArabic(name) ? name : arName(name));
 
-function qKey(q) { return 'koraq:' + q; }
+/* تطبيع عربي: أ إ آ ٱ -> ا، ة -> ه، ى -> ي، ؤ -> و، ئ -> ي، بدون تشكيل أو تطويل */
+const normAr = (v) => String(v || '')
+  .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '')
+  .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+  .replace(/\u0629/g, '\u0647')
+  .replace(/\u0649/g, '\u064A')
+  .replace(/\u0624/g, '\u0648')
+  .replace(/\u0626/g, '\u064A')
+  .replace(/[\u200B-\u200F\uFEFF]/g, '')
+  .replace(/\s+/g, ' ')
+  .trim();
+const normLat = (v) => String(v || '').toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const normAny = (v) => (/[\u0600-\u06FF]/.test(v) ? normAr(v) : normLat(v));
+
+/* بطولات إضافية معروفة بالعربي عشان البحث يلاقيها من غير همزات */
+const EXTRA_LEAGUES = {
+  104: 'الدوري الأمريكي الممتاز', 78: 'الدوري التركي', 57: 'الدوري الهولندي',
+  73: 'الدوري البرتغالي', 98: 'الدوري البلجيكي', 1: 'دوري الدرجة الأولى الإنجليزي',
+  141: 'الدوري المكسيكي', 113: 'الدوري البرازيلي', 102: 'كوبا ليبرتادوريس',
+  167: 'كأس أمم أفريقيا', 6840: 'كأس الأندية العربية', 6316: 'يورو'
+};
+const LEAGUE_ALIASES = [
+  { n: 'دوري روشن', id: 649 }, { n: 'دوري المحترفين السعودي', id: 649 },
+  { n: 'الدوري الامريكي', id: 104 }, { n: 'دوري امريكا', id: 104 },
+  { n: 'الدوري الانجليزي الممتاز', id: 7 }, { n: 'البريمييرليج', id: 7 },
+  { n: 'دوري ابطال اوروبا', id: 572 }, { n: 'دوري الابطال', id: 572 },
+  { n: 'الدوري المصري', id: 552 }, { n: 'دوري الاهلي المصري', id: 552 }
+];
+
+let LEAGUE_INDEX = null, TEAM_INDEX = null;
+function buildIndexes() {
+  if (LEAGUE_INDEX) return;
+  LEAGUE_INDEX = [];
+  Object.keys(LEAGUES).forEach(id => LEAGUE_INDEX.push({ id: +id, name: LEAGUES[id].ar }));
+  Object.keys(EXTRA_LEAGUES).forEach(id => LEAGUE_INDEX.push({ id: +id, name: EXTRA_LEAGUES[id] }));
+  LEAGUE_ALIASES.forEach(a => LEAGUE_INDEX.push({ id: a.id, name: a.n, alias: true }));
+  LEAGUE_INDEX.forEach(e => { e.n = normAr(e.name); });
+  TEAM_INDEX = Object.keys(TEAM_AR_ID).map(id => ({ id: +id, name: TEAM_AR_ID[id], n: normAr(TEAM_AR_ID[id]) }));
+}
+
+function localMatches(q) {
+  buildIndexes();
+  const nq = normAny(q);
+  const leagues = [], teams = [];
+  if (nq.length < 3) return { leagues, teams };
+  LEAGUE_INDEX.forEach(e => {
+    if (e.n.includes(nq) || (e.n.length >= 4 && nq.includes(e.n))) {
+      const name = LEAGUES[e.id] ? LEAGUES[e.id].ar : (EXTRA_LEAGUES[e.id] || e.name);
+      if (!leagues.some(x => x.id === e.id)) leagues.push({ id: e.id, name: name });
+    }
+  });
+  TEAM_INDEX.forEach(e => {
+    if (e.n.includes(nq) || (e.n.length >= 4 && nq.includes(e.n))) {
+      if (!teams.some(x => x.id === e.id)) teams.push({ id: e.id, name: e.name });
+    }
+  });
+  return { leagues: leagues.slice(0, 4), teams: teams.slice(0, 6) };
+}
 
 async function runSearch(q) {
-  const query = String(q || '').trim();
-  if (query.length < 2) return { teams: [], leagues: [], players: [] };
-  const ar = isArabic(query);
-  const urls = [];
-  urls.push(API + '/search/?' + (ar ? QS_AR : QS) + '&query=' + encodeURIComponent(query));
-  if (!ar) urls.push(API + '/search/?' + QS_AR + '&query=' + encodeURIComponent(query));
-  const out = { teams: [], leagues: [], players: [] };
+  const raw = String(q || '').trim();
+  if (raw.length < 2) return { teams: [], leagues: [], players: [] };
+  const ar = isArabic(raw);
+  const local = localMatches(raw);
+  const out = { teams: local.teams.slice(), leagues: local.leagues.slice(), players: [] };
   const seen = { t: {}, l: {}, p: {} };
+  out.teams.forEach(t => seen.t[t.id] = 1);
+  out.leagues.forEach(l => seen.l[l.id] = 1);
+
+  const variants = [raw];
+  const nr = ar ? normAr(raw) : raw;
+  if (nr && nr !== raw) variants.push(nr);
+  const nlat = normLat(raw);
+  if (!ar && nlat && nlat !== raw.toLowerCase()) variants.push(nlat);
+
+  const urls = [];
+  variants.forEach(v => {
+    urls.push(API + '/search/?' + (ar ? QS_AR : QS) + '&query=' + encodeURIComponent(v));
+    if (!ar) urls.push(API + '/search/?' + QS_AR + '&query=' + encodeURIComponent(v));
+  });
+
   for (const u of urls) {
     let d;
     try { d = await getJSON(u, 600000); } catch (e) { continue; }
@@ -382,7 +454,7 @@ async function runSearch(q) {
       if (!c || !c.id || seen.t[c.id]) return;
       if (c.sportId && c.sportId !== 1) return;
       seen.t[c.id] = 1;
-      out.teams.push({ id: c.id, name: dispTeam(c.name, c.id), raw: c.name, country: c.countryId });
+      out.teams.push({ id: c.id, name: dispTeam(c.name, c.id) });
     });
     (d.competitions || []).forEach(c => {
       if (!c || !c.id || seen.l[c.id]) return;
@@ -398,7 +470,7 @@ async function runSearch(q) {
     });
   }
   out.teams = out.teams.slice(0, 6);
-  out.leagues = out.leagues.slice(0, 4);
+  out.leagues = out.leagues.slice(0, 5);
   out.players = out.players.slice(0, 6);
   return out;
 }
