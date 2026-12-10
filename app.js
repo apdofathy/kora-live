@@ -50,6 +50,39 @@ const TEAM_AR_NAME = {
   'benfica':'بنفيكا','porto':'بورتو','sporting cp':'سبورتنغ لشبونة','ajax':'أياكس',
   'psv':'آيندهوفن','galatasaray':'غلطة سراي','fenerbahce':'فنربخشة'
 };
+/* أندية أوروبية وعالمية شائعة بالعربي */
+Object.assign(TEAM_AR_NAME, {
+  'olympiacos':'أولمبياكوس','nk celje':'تسيليه','az alkmaar':'أز ألكمار','sturm graz':'شتورم غراتس',
+  'olympique de marseille':'مارسيليا','celta vigo':'سيلتا فيغو','rennes':'رين','dinamo zagreb':'دينامو زغرب',
+  'jagiellonia':'ياجيلونيا','crystal palace':'كريستال بالاس','omonia nicosia':'أومونيا نيقوسيا','celtic':'سيلتيك',
+  'rangers':'رينجرز','feyenoord':'فينورد','braga':'براغا','ferencvaros':'فيرينتسفاروش','ludogorets':'لودوغوريتس',
+  'panathinaikos':'باناثينايكوس','paok':'باوك','aek athens':'أيك أثينا','young boys':'يونغ بويز','basel':'بازل',
+  'copenhagen':'كوبنهاغن','midtjylland':'ميتيولاند','malmo':'مالمو','molde':'مولده','bodo/glimt':'بودو غليمت',
+  'shakhtar donetsk':'شاختار دونيتسك','dynamo kyiv':'دينامو كييف','red star belgrade':'النجم الأحمر','partizan':'بارتيزان',
+  'slavia prague':'سلافيا براغ','sparta prague':'سبارتا براغ','viktoria plzen':'فيكتوريا بلزن','rapid wien':'رابيد فيينا',
+  'rb salzburg':'سالزبورغ','lech poznan':'لخ بوزنان','legia warsaw':'ليجيا وارسو','qarabag':'قره باغ',
+  'maccabi tel aviv':'مكابي تل أبيب','maccabi haifa':'مكابي حيفا','hapoel beer sheva':'هبوعيل بئر السبع',
+  'esperance':'الترجي','raja casablanca':'الرجاء','wydad casablanca':'الوداد','mamelodi sundowns':'صن داونز',
+  'tp mazembe':'تي بي مازيمبي','simba':'سيمبا','young africans':'يانغ أفريكانز','asante kotoko':'أسانتي كوتوكو',
+  'brighton':'برايتون','bournemouth':'بورنموث','brentford':'برينتفورد','fulham':'فولهام','wolves':'وولفرهامبتون',
+  'nottingham forest':'نوتنغهام فورست','leeds':'ليدز','leicester':'ليستر','sunderland':'سندرلاند','burnley':'بيرنلي',
+  'valencia':'فالنسيا','villarreal':'فياريال','athletic bilbao':'أتلتيك بيلباو','girona':'جيرونا','osasuna':'أوساسونا',
+  'mallorca':'مايوركا','getafe':'خيتافي','espanyol':'إسبانيول','alaves':'ألافيس','rayo vallecano':'رايو فاييكانو',
+  'elche':'إلتشي','levante':'ليفانتي','oviedo':'أوفييدو','bologna':'بولونيا','como':'كومو','torino':'تورينو',
+  'genoa':'جنوى','udinese':'أودينيزي','cagliari':'كالياري','lecce':'ليتشي','hellas verona':'هيلاس فيرونا',
+  'parma':'بارما','cremonese':'كريمونيزي','sassuolo':'ساسولو','pisa':'بيزا','mainz':'ماينز','werder bremen':'فيردر بريمن',
+  'freiburg':'فرايبورغ','hoffenheim':'هوفنهايم','augsburg':'أوغسبورغ','wolfsburg':'فولفسبورغ','union berlin':'أونيون برلين',
+  'borussia monchengladbach':'بوروسيا مونشنغلادباخ','koln':'كولن','hamburg':'هامبورغ','st pauli':'سانت باولي',
+  'heidenheim':'هايدنهايم','nice':'نيس','lens':'لانس','toulouse':'تولوز','strasbourg':'ستراسبورغ','nantes':'نانت',
+  'brest':'بريست','auxerre':'أوكسير','angers':'أنجيه','metz':'ميتز','lorient':'لوريان','twente':'تفينتي','utrecht':'أوتريخت',
+  'vitoria guimaraes':'فيتوريا غيماريش','besiktas':'بشكتاش','trabzonspor':'طرابزون سبور','basaksehir':'باشاك شهير',
+  'club brugge':'كلوب بروج','anderlecht':'أندرلخت','genk':'خينك','gent':'غينت','aberdeen':'أبردين','hearts':'هارتس',
+  'hibernian':'هيبيرنيان','legia warszawa':'ليجيا وارسو','dinamo bucuresti':'دينامو بوخارست','steaua':'ستيوا',
+  'cfr cluj':'سي إف آر كلوج','apoel':'أبويل','aek larnaca':'أيك لارنكا','pafos':'بافوس','astana':'أستانا',
+  'kairat':'كايرات','pakhtakor':'باختاكور','al sadd':'السد','al duhail':'الدحيل','al ain':'العين','al shabab':'الشباب',
+  'al ettifaq':'الاتفاق','al fateh':'الفتح','damac':'ضمك','al riyadh':'الرياض','al khaleej':'الخليج','al taawoun':'التعاون',
+  'al feiha':'الفيحاء','al orobah':'العروبة','al najma':'النجمة','al kholood':'الخلود','neom':'نيوم','al qadsiah':'القادسية'
+});
 
 /* ================= حالة ================= */
 let pendingOpen = (location.hash.match(/#g=(\d+)/) || [])[1] || null;
