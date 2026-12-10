@@ -29,7 +29,7 @@
     'lotfy':'لطفي','mamdouh':'ممدوح','mansour':'منصور','mohsen ':'محسن','mossad':'مصاد',
     'ramzy':'رمزي','sherbiny':'شربيني','shika':'شيكا','sobhi ':'صبحي','soliman':'سليمان','suleiman':'سليمان',
     // أسماء عائلية/شائعة إضافية
-    'messi':'ميسي','obama':'أوباما','otta':'عطا','dodo':'دودو','egagy':'عجاجي','joshua':'جوشوا','corines':'كورينز','youssef ':'يوسف','hajij':'حجيج','salam':'سلام','folarin':'فولارين','alabi':'ألابي','bodne':'بودن',
+    'messi':'ميسي','abdelkader':'عبدالقادر','abdelqader':'عبدالقادر','fawzy':'فوزي','fawzi':'فوزي','okasha':'عكاشة','abubakar':'أبوبكر','tawab':'تواب','tawwab':'تواب','zeki':'زكي','saleh':'صالح','hassanein':'حسنين','badr':'بدر','hanafi':'حنفي','elshishiny':'الشيشيني','afsha':'أفشة','trezeguet':'تريزيجيه','shenawy':'الشناوي','elshenawy':'الشناوي','marmoush':'مرموش','zizo':'زيزو','hamdi':'حمدي','fattouh':'فتوح','kotb':'قطب','marzouk':'مرزوق','sobhy ':'صبحي','obama':'أوباما','otta':'عطا','dodo':'دودو','egagy':'عجاجي','joshua':'جوشوا','corines':'كورينز','youssef ':'يوسف','hajij':'حجيج','salam':'سلام','folarin':'فولارين','alabi':'ألابي','bodne':'بودن',
     'el':'ال','al':'ال','abou':'أبو','abu':'أبو','ben':'بن','bin':'بن','da':'دا','de':'دي'
   };
 
@@ -78,7 +78,10 @@
       if (/[\u0600-\u06FF]/.test(p)) return p;
       return translit(p);
     }).filter(Boolean);
-    return out.join(' ').replace(/\s+/g, ' ').trim();
+    return out.join(' ').replace(/\s+/g, ' ')
+      .replace(/(^|\s)ال\s+/g, '$1ال')
+      .replace(/(^|\s)عبد\s+ال/g, '$1عبد ال')
+      .trim();
   }
 
   const VENUES = {
