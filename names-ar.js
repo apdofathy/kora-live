@@ -119,7 +119,19 @@
     'alexandria stadium':'ستاد الإسكندرية',
     'hassan el shazly stadium':'ستاد حسن الشاذلي',
     'el gouna stadium':'ستاد الجونة',
-    'new administrative capital stadium':'ستاد العاصمة الإدارية'
+    'new administrative capital stadium':'ستاد العاصمة الإدارية',
+    'new suez stadium':'ستاد السويس الجديد',
+    'suez canal authority stadium':'ستاد هيئة قناة السويس',
+    '30 june stadium':'ستاد ٣٠ يونيو',
+    'air defence stadium':'ستاد الدفاع الجوي',
+    'police academy stadium':'ستاد أكاديمية الشرطة',
+    'new ismailia stadium':'ستاد الإسماعيلية الجديد',
+    'alexandria stadium':'ستاد الإسكندرية',
+    'petrosport stadium':'ستاد بتروسبورت',
+    'cairo international stadium':'ستاد القاهرة الدولي',
+    'osman ahmed osman':'ستاد عثمان أحمد عثمان',
+    'el gouna':'ستاد الجونة',
+    'bamboo stadium':'ستاد بامبو'
   };
   function venueToArabic(name) {
     if (!name) return '';
