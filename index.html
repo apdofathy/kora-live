@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كورة لايف — نتائج وأحداث</title>
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="كورة لايف">
+<meta name="description" content="مواعيد المباريات والنتيجة لايف مع تعليق عربي قصير على كل هدف وكارت وتبديل.">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="errbar" hidden></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="ball" aria-hidden="true"></span>
+    <h1>كورة لايف</h1>
+  </div>
+  <button id="refresh" class="iconbtn" title="تحديث" aria-label="تحديث">⟳</button>
+</header>
+
+<nav id="days" class="days" aria-label="اختيار اليوم"></nav>
+
+<main id="app" class="app">
+  <section id="listView">
+    <div id="listStatus" class="hint"></div>
+    <div id="leagues"></div>
+  </section>
+
+  <section id="matchView" hidden>
+    <button id="back" class="backbtn">→ رجوع</button>
+    <div id="matchHead" class="matchhead"></div>
+    <div class="timelineTitle">أحداث المباراة</div>
+    <div id="timeline" class="timeline"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span id="footNote">البيانات من 365Scores · التوقيت: القاهرة</span>
+  <button id="allToggle" class="linkbtn">عرض كل المسابقات</button>
+</footer>
+
+<script src="./app.js"></script>
+</body>
+</html>
