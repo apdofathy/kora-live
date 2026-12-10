@@ -90,7 +90,8 @@ let pendingOpen = (location.hash.match(/#g=(\d+)/) || [])[1] || null;
 const state = {
   mode: 'day', date: null, games: [], comps: {},
   league: 'all', liveOnly: false, openId: null, team: null,
-  details: {}, lastList: 0, lastGame: 0, loading: false, deferred: null
+  details: {}, lastList: 0, lastGame: 0, loading: false, deferred: null,
+  trunc: null
 };
 
 /* ================= أدوات ================= */
@@ -198,6 +199,9 @@ async function loadRange(fromDate, toDate, label) {
     const data = await getJSON(url, DAY_TTL);
     state.comps = {};
     (data.competitions || []).forEach(c => state.comps[c.id] = c.name);
+    const expected = (data.competitions || []).reduce((a, c) => a + (c.totalGames || 0), 0);
+    const got = (data.games || []).length;
+    state.trunc = expected > got ? { got: got, expected: expected } : null;
     state.games = (data.games || []).map(shapeGame);
     if (pendingOpen) { state.openId = +pendingOpen; pendingOpen = null; }
     state.lastList = Date.now();
@@ -235,6 +239,10 @@ function render() {
       return la !== lb ? la - lb : new Date(a.start) - new Date(b.start);
     });
     for (const g of arr) html += cardHTML(g);
+  }
+  if (state.trunc) {
+    html = '<p class="srcNote cutNote">المصدر رجّع ' + ar(state.trunc.got) + ' ماتش من ' +
+      ar(state.trunc.expected) + ' في اليوم ده، يعني اليوم معروض ناقص. جرّب «تحديث» بعد شوية.</p>' + html;
   }
   list.innerHTML = html;
   list.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => toggleOpen(+b.dataset.open)));
@@ -605,6 +613,7 @@ async function loadTeam(teamId) {
   state.comps = Object.assign({}, state.comps || {}, comps);
   state.games = games;
   state.mode = 'team';
+  state.trunc = null;
   $('dateLine').textContent = 'ماتشات الفريق · من ' + longDate(days[0]) + ' لحد ' + longDate(days[days.length - 1]);
   state.league = 'all';
   if (!games.length) {
