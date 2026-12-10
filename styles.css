@@ -152,7 +152,7 @@ select{
 .searchBox input::placeholder{color:#9aada4}
 .searchBox input::-webkit-search-cancel-button{display:none}
 .qClear{border:0;background:#eef4f0;color:#4b6a5c;width:22px;height:22px;border-radius:50%;font-size:15px;line-height:1;display:grid;place-items:center;flex:0 0 auto}
-.qResults{position:absolute;z-index:80;background:#fff;left:0;right:0;top:52px;background:#fff;border:1px solid #dbe6e0;border-radius:14px;box-shadow:0 10px 28px rgba(10,40,28,.12);overflow:hidden;max-height:56vh;overflow-y:auto}
+.qResults{position:absolute;z-index:80;left:0;right:0;top:52px;background:#fff;border:1px solid #cfdfd6;border-radius:14px;box-shadow:0 18px 44px rgba(8,30,20,.22),0 3px 8px rgba(8,30,20,.10);overflow:hidden;max-height:56vh;overflow-y:auto;padding-bottom:6px;overscroll-behavior:contain}
 .qResults[hidden]{display:none}
 .qResults .qRow{position:relative;z-index:1;background:#fff}
 .qResults .qHead{background:#fff}
