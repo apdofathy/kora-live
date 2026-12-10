@@ -44,6 +44,23 @@
     <span class="heroChip">مواعيد بتوقيت القاهرة</span>
   </section>
 
+  <div class="searchWrap">
+    <div class="searchBox">
+      <span class="sIc" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="17" height="17"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </span>
+      <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
+             placeholder="دوّر على فريق أو لاعب أو بطولة" aria-label="بحث عن فريق أو لاعب أو بطولة">
+      <button id="qClear" class="qClear" type="button" hidden aria-label="مسح البحث">×</button>
+    </div>
+    <div id="qResults" class="qResults" hidden></div>
+  </div>
+
+  <div id="searchChip" class="searchChip" hidden>
+    <span id="chipText"></span>
+    <button id="chipClear" type="button">إلغاء</button>
+  </div>
+
   <div class="secHead">
     <div>
       <h3>الماتشات</h3>

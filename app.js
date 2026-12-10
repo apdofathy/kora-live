@@ -89,7 +89,7 @@ let pendingOpen = (location.hash.match(/#g=(\d+)/) || [])[1] || null;
 
 const state = {
   mode: 'day', date: null, games: [], comps: {},
-  league: 'all', liveOnly: false, openId: null,
+  league: 'all', liveOnly: false, openId: null, team: null,
   details: {}, lastList: 0, lastGame: 0, loading: false, deferred: null
 };
 
@@ -125,7 +125,27 @@ function badge(c) {
 }
 const arName = (n) => (window.KoraNames ? window.KoraNames.nameToArabic(n || '') : (n || ''));
 const arVenue = (n) => (window.KoraNames ? window.KoraNames.venueToArabic(n || '') : (n || ''));
-const compName = (id, fb) => LEAGUES[id] ? LEAGUES[id].ar : (arName(String(fb||'').split(', ').pop()) || 'ماتش');
+const COMP_AR_NAME = {
+  'super lig':'الدوري التركي','süper lig':'الدوري التركي','trendyol süper lig':'الدوري التركي',
+  'ligue 1':'الدوري الفرنسي','ligue 1 uber eats':'الدوري الفرنسي','serie a':'الدوري الإيطالي',
+  'premier league':'الدوري الإنجليزي','la liga':'الدوري الإسباني','laliga':'الدوري الإسباني',
+  'bundesliga':'الدوري الألماني','eredivisie':'الدوري الهولندي','primeira liga':'الدوري البرتغالي',
+  'liga portugal':'الدوري البرتغالي','pro league':'الدوري البلجيكي','jupiler pro league':'الدوري البلجيكي',
+  'saudi pro league':'الدوري السعودي','egyptian premier league':'الدوري المصري الممتاز',
+  'europa league':'الدوري الأوروبي','uefa europa league':'الدوري الأوروبي',
+  'champions league':'دوري أبطال أوروبا','uefa champions league':'دوري أبطال أوروبا',
+  'conference league':'دوري المؤتمر الأوروبي','uefa conference league':'دوري المؤتمر الأوروبي',
+  'caf champions league':'دوري أبطال أفريقيا','caf confederation cup':'كأس الكونفدرالية',
+  'efl championship':'دوري الدرجة الأولى الإنجليزي','fa cup':'كأس إنجلترا','copa del rey':'كأس إسبانيا',
+  'coppa italia':'كأس إيطاليا','dfb pokal':'كأس ألمانيا','coupe de france':'كأس فرنسا',
+  'super cup':'كأس السوبر','friendlies':'مباريات ودية','club friendlies':'مباريات ودية'
+};
+const compName = (id, fb) => {
+  if (LEAGUES[id]) return LEAGUES[id].ar;
+  const raw = String(fb || '').split(', ').pop().trim();
+  const hit = COMP_AR_NAME[raw.toLowerCase()];
+  return hit || arName(raw) || 'ماتش';
+};
 
 function statusOf(g) {
   const raw = String(g.statusText || '').trim();
@@ -190,7 +210,7 @@ async function loadRange(fromDate, toDate, label) {
 /* ================= عرض ================= */
 function render() {
   const list = $('list');
-  let games = state.games.filter(g => LEAGUES[g.compId] || state.league !== 'all');
+  let games = state.games.filter(g => state.mode === 'team' || LEAGUES[g.compId] || state.league !== 'all');
   if (state.league !== 'all') games = games.filter(g => String(g.compId) === String(state.league));
   if (state.liveOnly) games = games.filter(g => g.statusGroup === 3);
 
@@ -281,7 +301,14 @@ function detailsHTML(g, shaped) {
   const hs = Math.max(0, +g.homeCompetitor.score || 0), as = Math.max(0, +g.awayCompetitor.score || 0);
   const started = g.statusGroup === 3 || g.statusGroup === 4;
 
-  const evs = (g.events || []).slice().sort((a,b) => (a.order||0) - (b.order||0));
+  const minNum = (e) => {
+    const t = e.gameTime != null ? e.gameTime : (e.gameTimeDisplay || '');
+    const m = String(t).match(/(\d{1,3})(?:\+(\d{1,2}))?/);
+    return m ? (+m[1]) + (m[2] ? (+m[2]) / 100 : 0) : 999;
+  };
+  // ترتيب زمني حقيقي: الدقيقة الأول، وبعدها ترتيب الحدث لو موجود
+  const evs = (g.events || []).slice().sort((a,b) =>
+    (minNum(a) - minNum(b)) || ((a.order || 0) - (b.order || 0)));
   let rh = 0, ra = 0;
   const rows = [];
   for (const e of evs) {
@@ -328,6 +355,195 @@ function detailsHTML(g, shaped) {
     '<div class="tlTitle">أهم الأحداث</div>' + tl;
 }
 
+
+/* ================= البحث ================= */
+const QS_AR = 'appTypeId=5&langId=27&timezoneName=Africa%2FCairo&userCountryId=63';
+const isArabic = (t) => /[\u0600-\u06FF]/.test(t);
+const dispTeam = (name, id) =>
+  TEAM_AR_ID[id] || TEAM_AR_NAME[String(name || '').toLowerCase()] ||
+  (isArabic(name) ? name : arName(name));
+const dispPlain = (name) => (isArabic(name) ? name : arName(name));
+
+function qKey(q) { return 'koraq:' + q; }
+
+async function runSearch(q) {
+  const query = String(q || '').trim();
+  if (query.length < 2) return { teams: [], leagues: [], players: [] };
+  const ar = isArabic(query);
+  const urls = [];
+  urls.push(API + '/search/?' + (ar ? QS_AR : QS) + '&query=' + encodeURIComponent(query));
+  if (!ar) urls.push(API + '/search/?' + QS_AR + '&query=' + encodeURIComponent(query));
+  const out = { teams: [], leagues: [], players: [] };
+  const seen = { t: {}, l: {}, p: {} };
+  for (const u of urls) {
+    let d;
+    try { d = await getJSON(u, 600000); } catch (e) { continue; }
+    (d.competitors || []).forEach(c => {
+      if (!c || !c.id || seen.t[c.id]) return;
+      if (c.sportId && c.sportId !== 1) return;
+      seen.t[c.id] = 1;
+      out.teams.push({ id: c.id, name: dispTeam(c.name, c.id), raw: c.name, country: c.countryId });
+    });
+    (d.competitions || []).forEach(c => {
+      if (!c || !c.id || seen.l[c.id]) return;
+      if (c.sportId && c.sportId !== 1) return;
+      seen.l[c.id] = 1;
+      out.leagues.push({ id: c.id, name: isArabic(c.name) ? c.name : (LEAGUES[c.id] ? LEAGUES[c.id].ar : dispPlain(c.name)) });
+    });
+    (d.athletes || []).forEach(a => {
+      if (!a || !a.id || seen.p[a.id]) return;
+      if (a.sportId && a.sportId !== 1) return;
+      seen.p[a.id] = 1;
+      out.players.push({ id: a.id, name: dispPlain(a.name), clubId: a.clubId });
+    });
+  }
+  out.teams = out.teams.slice(0, 6);
+  out.leagues = out.leagues.slice(0, 4);
+  out.players = out.players.slice(0, 6);
+  return out;
+}
+
+function badgeFor(id, v) {
+  return 'https://imagecache.365scores.com/image/upload/f_png,w_40,h_40,c_limit,q_auto:eco/v' + (v || 1) + '/Competitors/' + id + '.png';
+}
+
+function renderResults(res, query) {
+  const box = $('qResults');
+  const rows = [];
+  if (res.teams.length) {
+    rows.push('<div class="qHead">فرق</div>');
+    res.teams.forEach(t => rows.push(
+      '<button class="qRow" data-kind="team" data-id="' + t.id + '" data-name="' + esc(t.name) + '">' +
+      '<img alt="" src="' + badgeFor(t.id) + '"><span>' + esc(t.name) + '</span><span class="qTag">فريق</span></button>'));
+  }
+  if (res.leagues.length) {
+    rows.push('<div class="qHead">بطولات</div>');
+    res.leagues.forEach(l => rows.push(
+      '<button class="qRow" data-kind="league" data-id="' + l.id + '" data-name="' + esc(l.name) + '">' +
+      '<span>' + esc(l.name) + '</span><span class="qTag">بطولة</span></button>'));
+  }
+  if (res.players.length) {
+    rows.push('<div class="qHead">لاعبين</div>');
+    res.players.forEach(pl => rows.push(
+      '<button class="qRow" data-kind="player" data-id="' + pl.id + '" data-club="' + (pl.clubId || 0) + '" data-name="' + esc(pl.name) + '">' +
+      '<span>' + esc(pl.name) + '</span><span class="qTag">لاعب</span></button>'));
+  }
+  if (!rows.length) {
+    box.innerHTML = '<div class="qNote">مفيش نتايج لـ «' + esc(query) + '». جرّب اسم تاني، بالعربي أو بالإنجليزي.</div>';
+  } else {
+    box.innerHTML = rows.join('');
+    box.querySelectorAll('.qRow').forEach(b => b.addEventListener('click', () => {
+      const kind = b.dataset.kind, id = +b.dataset.id, name = b.dataset.name;
+      box.hidden = true;
+      $('qResults').dataset.open = '';
+      if (kind === 'league') { pickLeague(id, name); }
+      else { pickTeam(kind === 'player' ? +b.dataset.club : id, name, kind === 'player'); }
+    }));
+  }
+  box.hidden = false;
+}
+
+let searchTimer = null, searchSeq = 0;
+function setupSearch() {
+  const input = $('q'), clear = $('qClear'), box = $('qResults');
+  input.addEventListener('input', () => {
+    const v = input.value.trim();
+    clear.hidden = !v;
+    clearTimeout(searchTimer);
+    if (v.length < 2) { box.hidden = true; return; }
+    searchTimer = setTimeout(async () => {
+      const seq = ++searchSeq;
+      box.hidden = false;
+      box.innerHTML = '<div class="qNote">بيدوّر…</div>';
+      const res = await runSearch(v);
+      if (seq !== searchSeq) return;
+      renderResults(res, v);
+    }, 350);
+  });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+  clear.addEventListener('click', () => {
+    input.value = ''; clear.hidden = true; box.hidden = true; input.focus();
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.searchWrap')) box.hidden = true;
+  });
+  $('chipClear').addEventListener('click', () => {
+    state.team = null;
+    $('searchChip').hidden = true;
+    const tab = document.querySelector('.tab.on');
+    pickTab(tab ? tab.dataset.k : 'd0');
+  });
+}
+
+function showChip(text) {
+  $('chipText').textContent = text;
+  $('searchChip').hidden = false;
+}
+
+function pickLeague(id, name) {
+  if (!LEAGUES[id]) LEAGUES[id] = { ar: name };
+  state.team = null;
+  $('searchChip').hidden = true;
+  state.league = String(id);
+  const sel = $('leagueFilter');
+  if (![...sel.options].some(o => o.value === String(id))) {
+    const o = document.createElement('option');
+    o.value = String(id); o.textContent = name;
+    sel.appendChild(o);
+  }
+  sel.value = String(id);
+  showChip('بتشوف ماتشات ' + name);
+  $('qResults').hidden = true;
+  const tab = document.querySelector('.tab.on');
+  pickTab(tab ? tab.dataset.k : 'd0');
+}
+
+async function pickTeam(teamId, name, isPlayer) {
+  $('qResults').hidden = true;
+  if (!teamId || teamId < 1) {
+    showChip('اللاعب ده مش مرتبط بفريق معروف في المصدر');
+    return;
+  }
+  state.team = { id: teamId, name: name };
+  state.league = 'all';
+  $('leagueFilter').value = 'all';
+  showChip((isPlayer ? 'ماتشات فريق ' + name + ' (بيانات اللاعب نفسه مش متاحة في المصدر)' : 'ماتشات ' + name));
+  await loadTeam(teamId);
+}
+
+async function loadTeam(teamId) {
+  const list = $('list');
+  list.innerHTML = '<p class="srcNote">بيدوّر على ماتشات الفريق…</p>';
+  $('empty').hidden = true;
+  const today = cairoToday();
+  const days = [-2, -1, 0, 1, 2, 3].map(n => addDays(today, n));
+  const results = await Promise.all(days.map(d =>
+    getJSON(API + '/games/?' + QS + '&sports=1&startDate=' + ddmm(d) + '&endDate=' + ddmm(d), DAY_TTL)
+      .catch(() => null)));
+  const seen = {}, games = [], comps = {};
+  results.forEach(d => {
+    if (!d) return;
+    (d.competitions || []).forEach(c => { if (c && c.id) comps[c.id] = c.name; });
+    (d.games || []).forEach(g => {
+      if (seen[g.id]) return;
+      if (g.homeCompetitor.id !== teamId && g.awayCompetitor.id !== teamId) return;
+      seen[g.id] = 1;
+      games.push(shapeGame(g));
+    });
+  });
+  state.comps = Object.assign({}, state.comps || {}, comps);
+  state.games = games;
+  state.mode = 'team';
+  $('dateLine').textContent = 'ماتشات الفريق · من ' + longDate(days[0]) + ' لحد ' + longDate(days[days.length - 1]);
+  state.league = 'all';
+  if (!games.length) {
+    list.innerHTML = '';
+    $('empty').hidden = false;
+    return;
+  }
+  render();
+}
+
 /* ================= أيام وفلاتر ================= */
 function buildTabs() {
   const today = cairoToday();
@@ -353,6 +569,7 @@ function buildTabs() {
 function pickTab(k) {
   const today = cairoToday();
   state.openId = null;
+  if (state.mode === 'team') { state.mode = 'day'; state.team = null; state.league = 'all'; $('searchChip').hidden = true; }
   if (k === 'sch') {
     state.mode = 'schedule';
     $('dateLine').textContent = 'المواعيد · ' + longDate(today) + ' ولمدة ٣ أيام';
@@ -422,7 +639,8 @@ function tick() {
   }
   if (now - state.lastList > LIST_EVERY && !state.loading) {
     const today = cairoToday();
-    if (state.mode === 'schedule') loadRange(today, addDays(today, 2));
+    if (state.mode === 'team') { if (state.team) loadTeam(state.team.id); }
+    else if (state.mode === 'schedule') loadRange(today, addDays(today, 2));
     else { const d = parseDDMM(state.date); loadRange(d, d); }
   }
 }
@@ -431,6 +649,7 @@ function boot() {
   window.onerror = m => { const b = $('errbar'); b.hidden = false; b.textContent = 'خطأ: ' + m; };
   window.addEventListener('unhandledrejection', e => { const b = $('errbar'); b.hidden = false; b.textContent = 'خطأ: ' + (e.reason && e.reason.message || e.reason); });
   buildFilters();
+  setupSearch();
   setupInstall();
   buildTabs();
   setInterval(tick, 15000);

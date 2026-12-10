@@ -29,8 +29,28 @@
     'lotfy':'لطفي','mamdouh':'ممدوح','mansour':'منصور','mohsen ':'محسن','mossad':'مصاد',
     'ramzy':'رمزي','sherbiny':'شربيني','shika':'شيكا','sobhi ':'صبحي','soliman':'سليمان','suleiman':'سليمان',
     // أسماء عائلية/شائعة إضافية
-    'messi':'ميسي','abdelkader':'عبدالقادر','abdelqader':'عبدالقادر','fawzy':'فوزي','fawzi':'فوزي','okasha':'عكاشة','abubakar':'أبوبكر','tawab':'تواب','tawwab':'تواب','zeki':'زكي','saleh':'صالح','hassanein':'حسنين','badr':'بدر','hanafi':'حنفي','elshishiny':'الشيشيني','afsha':'أفشة','trezeguet':'تريزيجيه','shenawy':'الشناوي','elshenawy':'الشناوي','marmoush':'مرموش','zizo':'زيزو','hamdi':'حمدي','fattouh':'فتوح','kotb':'قطب','marzouk':'مرزوق','sobhy ':'صبحي','obama':'أوباما','otta':'عطا','dodo':'دودو','egagy':'عجاجي','joshua':'جوشوا','corines':'كورينز','youssef ':'يوسف','hajij':'حجيج','salam':'سلام','folarin':'فولارين','alabi':'ألابي','bodne':'بودن',
+    'mousa':'موسى','musa':'موسى','messi':'ميسي','helmy':'حلمي','hamdy':'حمدي','saber':'صابر','eid':'عيد','awad':'عواض','marei':'مرعي','lasheen':'لاشين','hamdan':'حمدان','fakhouri':'فاخوري','deeb':'الدبيب','chibi':'شبي','shenawy':'الشناوي','elshnawey':'الشناوي','karti':'الكرتي','bahbah':'بهبه','diyaa':'ضياء','ziko':'زيكو','tawfik':'توفيق','hafez':'حافظ','samy':'سامي','gad':'جاد','galal':'جلال','mokwena':'موكوينا','chika':'تشيكا','liadi':'ليادي','kouablan':'كوابلان','ewerton':'إيفرتون','abdelkafi':'عبدالكافي','adham':'أدهم','abdelkader':'عبدالقادر','abdelqader':'عبدالقادر','fawzy':'فوزي','fawzi':'فوزي','okasha':'عكاشة','abubakar':'أبوبكر','tawab':'تواب','tawwab':'تواب','zeki':'زكي','saleh':'صالح','hassanein':'حسنين','badr':'بدر','hanafi':'حنفي','elshishiny':'الشيشيني','afsha':'أفشة','trezeguet':'تريزيجيه','shenawy':'الشناوي','elshenawy':'الشناوي','marmoush':'مرموش','zizo':'زيزو','hamdi':'حمدي','fattouh':'فتوح','kotb':'قطب','marzouk':'مرزوق','sobhy ':'صبحي','obama':'أوباما','otta':'عطا','dodo':'دودو','egagy':'عجاجي','joshua':'جوشوا','corines':'كورينز','youssef ':'يوسف','hajij':'حجيج','salam':'سلام','folarin':'فولارين','alabi':'ألابي','bodne':'بودن',
     'el':'ال','al':'ال','abou':'أبو','abu':'أبو','ben':'بن','bin':'بن','da':'دا','de':'دي'
+  };
+
+  // أسماء كاملة من قوائم الفرق الحقيقية (تغلب على التقسيم لكلمة كلمة)
+  const FULL = {
+    'badr mousa':'بدر موسى','abubakar liadi':'أبوبكر ليادي','karim el deeb':'كريم الدبيب',
+    'mohamed dodo':'محمد دودو','mohamed ali okasha':'محمد علي عكاشة','adham hamed':'أدهم حامد',
+    'islam abdallah':'إسلام عبدالله','ahmed bahbah':'أحمد بهبه','youssef abdel-tawab':'يوسف عبد التواب',
+    'youssef abdel tawab':'يوسف عبد التواب','omar diyaa':'عمر ضياء','omar salah':'عمر صلاح',
+    'ahmed yassin':'أحمد ياسين','abdelrahman ramadan':'عبدالرحمن رمضان','mostafa el gamal':'مصطفى الجمال',
+    'godwin chika':'جودوين تشيكا','samir mohamed':'سمير محمد','abdelkafi ragab':'عبدالكافي رجب',
+    'amadou djoulde bah':'أمادو جولدي باه','ahmed helmy':'أحمد حلمي','freddy michael kouablan':'فريدي ميشيل كوابلان',
+    'odeh fakhouri':'عودة فاخوري','zalaka':'زالاكا','youssef ibrahim obama':'يوسف إبراهيم أوباما',
+    'ahmed fawzi':'أحمد فوزي','ahmed tawfik':'أحمد توفيق','mostafa fathi':'مصطفى فتحي','karim hafez':'كريم حافظ',
+    'ahmed samy':'أحمد سامي','eyad el askalany':'إياد الأسكالني','mohamed chibi':'محمد شبي',
+    'ahmed el shenawy':'أحمد الشناوي','ahmed atef otta':'أحمد عاطف عطا','nasser maher':'ناصر ماهر',
+    'mostafa ziko':'مصطفى زيكو','ahmed abdelkader':'أحمد عبدالقادر','dodo elgabas':'دودو الجباس',
+    'hazem gamal':'حازم جمال','mahmoud marei':'محمود مرعي','mahmoud saber':'محمود صابر',
+    'abdelrahman magdi':'عبدالرحمن مجدي','mohanad lasheen':'مهند لاشين','el karti':'الكرتي',
+    'hamed hamdan':'حامد حمدان','khaled awad':'خالد عواض','ewerton':'إيفرتون','osama galal':'أسامة جلال',
+    'mahmoud gad':'محمود جاد','sayed eid':'سيد عيد','rhulani mokwena':'رهولاني موكوينا'
   };
 
   const MAP = [
@@ -66,10 +86,13 @@
     return out.replace(/اا+/g, 'ا');
   }
 
+  const normKey = (x) => String(x).toLowerCase().replace(/[\u2018\u2019'\u00b4]/g, '').replace(/\s+/g, ' ').trim();
   function nameToArabic(name) {
     if (!name) return '';
     const raw = String(name).trim();
-    const lower = raw.toLowerCase();
+    const lower = normKey(raw);
+    if (FULL[lower]) return FULL[lower];
+    if (FULL[lower.replace(/-/g, ' ')]) return FULL[lower.replace(/-/g, ' ')];
     if (NAMES[lower]) return NAMES[lower];
     const parts = raw.split(/[\s\-]+/).filter(Boolean);
     const out = parts.map(p => {
