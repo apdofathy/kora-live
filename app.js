@@ -191,6 +191,7 @@ function shapeGame(g) {
 }
 
 async function loadRange(fromDate, toDate, label) {
+  if (feedOff()) { renderPaused(); return; }
   if (state.loading) return;
   state.loading = true;
   $('list').innerHTML = '<p class="srcNote">بيحمّل الماتشات…</p>';
@@ -278,6 +279,7 @@ function toggleOpen(id) {
 }
 
 async function renderDetails(id) {
+  if (feedOff()) return;
   const box = $('d' + id);
   if (!box) return;
   const g = state.games.find(x => x.id === id);
@@ -364,6 +366,33 @@ function detailsHTML(g, shaped) {
 }
 
 
+
+/* ================= حالة إيقاف البيانات ================= */
+function feedOff() {
+  return !!(window.KORA_CONFIG && window.KORA_CONFIG.feedOff);
+}
+
+function renderPaused() {
+  const hide = ['.searchWrap', '.filters', '#days', '#empty', '#refresh', '#installBtn', '#searchChip'];
+  hide.forEach(sel => { const el = document.querySelector(sel); if (el) { el.hidden = true; el.style.display = 'none'; } });
+  document.querySelectorAll('.srcNote').forEach(el => { el.hidden = true; el.style.display = 'none'; });
+  const foot = document.querySelector('.foot');
+  if (foot) foot.textContent = 'التطبيق شغال، والبيانات متوقفة مؤقتًا لحد ما نخلص تصريح الاستخدام.';
+  const kicker = document.querySelector('.heroKicker');
+  if (kicker) kicker.textContent = 'التطبيق شغال · البيانات متوقفة مؤقتًا';
+  const chip = document.querySelector('.heroChip');
+  if (chip) chip.textContent = 'بنرجع قريب';
+  const dl = $('dateLine');
+  if (dl) dl.textContent = 'مفيش بيانات معروضة دلوقتي';
+  $('list').innerHTML =
+    '<section class="paused">' +
+      '<div class="pausedIc" aria-hidden="true">⏸</div>' +
+      '<h4>البيانات متوقفة مؤقتًا</h4>' +
+      '<p>بنظبط تصريح استخدام بيانات الماتشات مع المصدر، فمش بنعرض نتايج ولا أحداث ولا مواعيد دلوقتي.</p>' +
+      '<p>التطبيق نفسه شغال زي ما هو، والبيانات هترجع هنا أول ما الموضوع يتحل.</p>' +
+    '</section>';
+}
+
 /* ================= البحث ================= */
 const QS_AR = 'appTypeId=5&langId=27&timezoneName=Africa%2FCairo&userCountryId=63';
 const isArabic = (t) => /[\u0600-\u06FF]/.test(t);
@@ -434,6 +463,7 @@ function localMatches(q) {
 }
 
 async function runSearch(q) {
+  if (feedOff()) return { teams: [], leagues: [], players: [] };
   const raw = String(q || '').trim();
   if (raw.length < 2) return { teams: [], leagues: [], players: [] };
   const ar = isArabic(raw);
@@ -591,6 +621,7 @@ async function pickTeam(teamId, name, isPlayer) {
 }
 
 async function loadTeam(teamId) {
+  if (feedOff()) return;
   const list = $('list');
   list.innerHTML = '<p class="srcNote">بيدوّر على ماتشات الفريق…</p>';
   $('empty').hidden = true;
@@ -728,6 +759,11 @@ function tick() {
 function boot() {
   window.onerror = m => { const b = $('errbar'); b.hidden = false; b.textContent = 'خطأ: ' + m; };
   window.addEventListener('unhandledrejection', e => { const b = $('errbar'); b.hidden = false; b.textContent = 'خطأ: ' + (e.reason && e.reason.message || e.reason); });
+  if (feedOff()) {
+    renderPaused();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    return;
+  }
   buildFilters();
   setupSearch();
   setupInstall();
